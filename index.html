@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030008">
 <title>Words of Love ❤️</title>
 
 <style>
@@ -31,45 +32,74 @@ canvas {
 
 #title {
   position: fixed;
+  z-index: 5;
   top: 7%;
   width: 100%;
   text-align: center;
-  color: #fff;
-  font-size: clamp(22px, 5vw, 42px);
-  letter-spacing: 7px;
+  color: white;
+  font-size: clamp(23px, 5vw, 48px);
   font-weight: 300;
+  letter-spacing: 7px;
   text-shadow:
-    0 0 10px #ff4fa3,
+    0 0 10px #ff65bb,
     0 0 25px #ff168b,
-    0 0 45px #9b32ff;
+    0 0 50px #a12cff;
   pointer-events: none;
-  z-index: 2;
 }
 
 #subtitle {
   position: fixed;
+  z-index: 5;
   top: 14%;
   width: 100%;
   text-align: center;
   color: #e8c7ff;
-  font-size: 12px;
+  font-size: clamp(9px, 1.5vw, 13px);
   letter-spacing: 4px;
-  opacity: .75;
+  opacity: .8;
   pointer-events: none;
-  z-index: 2;
 }
 
 #footer {
   position: fixed;
+  z-index: 5;
   bottom: 5%;
   width: 100%;
   text-align: center;
   color: #e9b6ff;
-  font-size: 11px;
-  letter-spacing: 3px;
-  opacity: .7;
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px #c45aff;
   pointer-events: none;
-  z-index: 2;
+}
+
+#hint {
+  position: fixed;
+  z-index: 5;
+  bottom: 10%;
+  width: 100%;
+  text-align: center;
+  color: #ffffff;
+  opacity: .42;
+  font-size: 10px;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  #title {
+    top: 9%;
+    letter-spacing: 4px;
+  }
+
+  #subtitle {
+    top: 15%;
+    letter-spacing: 2px;
+  }
+
+  #footer {
+    bottom: 5%;
+  }
 }
 </style>
 
@@ -84,14 +114,18 @@ canvas {
 
 <body>
 
-<div id="title">WORDS OF LOVE</div>
+<div id="title">WORDS OF LOVE ❤️</div>
 <div id="subtitle">LOVE IS THE UNIVERSAL LANGUAGE</div>
+<div id="hint">TOUCH AND DRAG TO ROTATE</div>
 <div id="footer">MADE WITH LOVE ❤️</div>
 
 <script type="module">
 import * as THREE from "three";
 
-/* SCENE */
+/* =========================
+   SCENE
+========================= */
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030008);
 
@@ -101,6 +135,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   100
 );
+
 camera.position.set(0, 0, 10);
 
 const renderer = new THREE.WebGLRenderer({
@@ -110,18 +145,24 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.3;
+renderer.toneMappingExposure = 1.35;
+
 document.body.appendChild(renderer.domElement);
 
-/* LIGHTS */
-scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+/* =========================
+   LIGHTS
+========================= */
+
+scene.add(new THREE.AmbientLight(0xffffff, 1));
 
 const pinkLight = new THREE.PointLight(0xff168b, 3, 20);
 pinkLight.position.set(-4, 3, 5);
 scene.add(pinkLight);
 
-const blueLight = new THREE.PointLight(0x6622ff, 2.5, 20);
+const blueLight = new THREE.PointLight(0x772cff, 2.5, 20);
 blueLight.position.set(4, -2, 4);
 scene.add(blueLight);
 
@@ -129,187 +170,355 @@ const rimLight = new THREE.PointLight(0xff66cc, 2, 20);
 rimLight.position.set(0, 4, -4);
 scene.add(rimLight);
 
-/* HEART GROUP */
+
+/* =========================
+   HEART SHAPE
+========================= */
+
 const heartGroup = new THREE.Group();
 scene.add(heartGroup);
 
-/* HEART SHAPE */
 const heartShape = new THREE.Shape();
 
 heartShape.moveTo(0, -1.5);
-heartShape.bezierCurveTo(-0.3, -1.1, -2.2, 0.1, -2.2, 1.35);
-heartShape.bezierCurveTo(-2.2, 2.5, -0.7, 2.7, 0, 1.65);
-heartShape.bezierCurveTo(0.7, 2.7, 2.2, 2.5, 2.2, 1.35);
-heartShape.bezierCurveTo(2.2, 0.1, 0.3, -1.1, 0, -1.5);
 
-const heartGeometry = new THREE.ExtrudeGeometry(heartShape, {
-  depth: 0.8,
-  bevelEnabled: true,
-  bevelSegments: 8,
-  steps: 2,
-  bevelSize: 0.12,
-  bevelThickness: 0.12,
-  curveSegments: 32
-});
+heartShape.bezierCurveTo(
+  -0.3, -1.1,
+  -2.2, 0.1,
+  -2.2, 1.35
+);
+
+heartShape.bezierCurveTo(
+  -2.2, 2.5,
+  -0.7, 2.7,
+  0, 1.65
+);
+
+heartShape.bezierCurveTo(
+  0.7, 2.7,
+  2.2, 2.5,
+  2.2, 1.35
+);
+
+heartShape.bezierCurveTo(
+  2.2, 0.1,
+  0.3, -1.1,
+  0, -1.5
+);
+
+const heartGeometry = new THREE.ExtrudeGeometry(
+  heartShape,
+  {
+    depth: 0.8,
+    bevelEnabled: true,
+    bevelSegments: 8,
+    steps: 2,
+    bevelSize: 0.12,
+    bevelThickness: 0.12,
+    curveSegments: 48
+  }
+);
 
 heartGeometry.computeVertexNormals();
 
 const heartMaterial = new THREE.MeshPhysicalMaterial({
-  color: 0x8e073e,
-  metalness: 0.35,
-  roughness: 0.24,
-  emissive: 0x510020,
-  emissiveIntensity: 0.8,
+  color: 0xc21855,
+  metalness: 0.25,
+  roughness: 0.2,
+  emissive: 0x85002f,
+  emissiveIntensity: 1.1,
   clearcoat: 1,
-  clearcoatRoughness: 0.15
+  clearcoatRoughness: 0.12
 });
 
-const heart = new THREE.Mesh(heartGeometry, heartMaterial);
+const heart = new THREE.Mesh(
+  heartGeometry,
+  heartMaterial
+);
+
 heart.position.z = -0.4;
 heartGroup.add(heart);
 
-/* LOVE WORDS */
+
+/* =========================
+   LOVE WORDS
+========================= */
+
 const words = [
   "I LOVE YOU",
   "TE AMO",
   "JE T'AIME",
-  "愛してる",
-  "사랑해",
   "TI AMO",
   "ICH LIEBE DICH",
-  "Я ТЕБЯ ЛЮБЛЮ",
   "SENI SEVIYORUM",
-  "أحبك",
   "EU TE AMO",
-  "我爱你",
+  "TE QUIERO",
   "MON AMOUR",
-  "MI AMOR",
-  "LOVE",
-  "AMORE",
+  "MY LOVE",
   "FOREVER",
   "ALWAYS",
-  "❤️",
-  "LOVE YOU",
-  "BE MINE",
+  "ONLY YOU",
   "MY HEART",
-  "SWEET LOVE",
+  "SOULMATE",
+  "AMORE",
   "AMOUR",
-  "TE QUIERO",
   "LIEBE",
-  "愛",
-  "AMOR"
+  "愛してる",
+  "사랑해",
+  "我爱你",
+  "Я ТЕБЯ ЛЮБЛЮ",
+  "أحبك",
+  "LOVE OF MY LIFE",
+  "MY EVERYTHING",
+  "ENDLESS LOVE",
+  "FOREVER YOURS",
+  "YOU ARE MY WORLD",
+  "TOGETHER FOREVER",
+  "PURE LOVE",
+  "ETERNAL LOVE",
+  "YOU AND ME",
+  "BE MINE",
+  "SWEET LOVE",
+  "I MISS YOU",
+  "ALWAYS YOURS",
+  "MY DESTINY",
+  "TRUE LOVE",
+  "JUST YOU",
+  "YOU ARE SPECIAL",
+  "LOVE NEVER ENDS",
+  "HEART TO HEART",
+  "MY SUNSHINE",
+  "ONE TRUE LOVE",
+  "YOU ARE MAGIC",
+  "MY ONE AND ONLY",
+  "ENDLESSLY",
+  "MY ANGEL",
+  "MY UNIVERSE",
+  "YOU COMPLETE ME"
 ];
 
+const wordColors = [
+  "#ffffff",
+  "#ffd5ed",
+  "#ff8acb",
+  "#e5a5ff",
+  "#ffc1e3"
+];
+
+
+/* =========================
+   TEXT TEXTURE CACHE
+========================= */
+
+const textureCache = new Map();
+
 function createTextTexture(text, color) {
+  const key = text + color;
+
+  if (textureCache.has(key)) {
+    return textureCache.get(key);
+  }
+
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
+  canvas.width = 640;
   canvas.height = 128;
 
   const ctx = canvas.getContext("2d");
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.font = "bold 42px Arial";
+  ctx.clearRect(0, 0, 640, 128);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 25;
-  ctx.fillStyle = color;
-  ctx.fillText(text, 256, 64);
+  let fontSize = 66;
+  ctx.font = `bold ${fontSize}px Arial`;
 
-  ctx.shadowBlur = 8;
+  while (
+    ctx.measureText(text).width > 600 &&
+    fontSize > 27
+  ) {
+    fontSize -= 2;
+    ctx.font = `bold ${fontSize}px Arial`;
+  }
+
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = color;
+  ctx.fillText(text, 320, 64);
+
+  ctx.shadowBlur = 5;
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(text, 256, 64);
+  ctx.fillText(text, 320, 64);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  textureCache.set(key, texture);
+
   return texture;
 }
 
-const wordColors = [
-  "#ff58b5",
-  "#d98aff",
-  "#ffffff",
-  "#ff9bcf",
-  "#a78bff"
-];
 
-const wordGroup = new THREE.Group();
+/* =========================
+   ORGANIZED WORD PLACEMENT
+========================= */
+
+const heartOutline = heartShape.getPoints(200);
+
+function insideHeart(x, y) {
+  return THREE.ShapeUtils.isPointInsidePolygon(
+    new THREE.Vector2(x, y),
+    heartOutline
+  );
+}
+
+function createWordGroup() {
+  const group = new THREE.Group();
+
+  const rowSpacing = 0.39;
+  const slotWidth = 1.12;
+
+  let index = 0;
+
+  for (
+    let y = -1.18;
+    y <= 2.25;
+    y += rowSpacing
+  ) {
+    const segments = [];
+    let inSegment = false;
+    let startX = 0;
+
+    for (
+      let x = -2.3;
+      x <= 2.3;
+      x += 0.02
+    ) {
+      const inside = insideHeart(x, y);
+
+      if (inside && !inSegment) {
+        startX = x;
+        inSegment = true;
+      }
+
+      if (!inside && inSegment) {
+        segments.push({
+          start: startX,
+          end: x
+        });
+
+        inSegment = false;
+      }
+    }
+
+    if (inSegment) {
+      segments.push({
+        start: startX,
+        end: 2.3
+      });
+    }
+
+    for (const segment of segments) {
+      const availableWidth =
+        segment.end - segment.start;
+
+      if (availableWidth < 0.85) continue;
+
+      const count = Math.max(
+        1,
+        Math.floor(availableWidth / slotWidth)
+      );
+
+      const actualSlot = availableWidth / count;
+
+      for (let i = 0; i < count; i++) {
+        const x =
+          segment.start +
+          actualSlot * (i + 0.5);
+
+        const width = Math.min(
+          1.04,
+          actualSlot * 0.92
+        );
+
+        const text = words[index % words.length];
+
+        const color =
+          wordColors[index % wordColors.length];
+
+        const texture = createTextTexture(text, color);
+
+        const material = new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        const geometry = new THREE.PlaneGeometry(
+          width,
+          width * 0.20
+        );
+
+        const mesh = new THREE.Mesh(
+          geometry,
+          material
+        );
+
+        mesh.position.set(x, y, 0);
+
+        group.add(mesh);
+
+        index++;
+      }
+    }
+  }
+
+  return group;
+}
+
+
+/* FRONT WORDS */
+
+const wordGroup = createWordGroup();
+
+wordGroup.position.z = 0.54;
 heartGroup.add(wordGroup);
 
-const wordCount = 85;
 
-for (let i = 0; i < wordCount; i++) {
-  const text = words[i % words.length];
-  const color = wordColors[i % wordColors.length];
+/* BACK WORDS */
 
-  const texture = createTextTexture(text, color);
+const backGroup = createWordGroup();
 
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  });
-
-  const width = 0.75 + Math.random() * 0.8;
-  const height = width * 0.25;
-
-  const geometry = new THREE.PlaneGeometry(width, height);
-  const mesh = new THREE.Mesh(geometry, material);
-
-  const x = (Math.random() - 0.5) * 3.5;
-  const y = (Math.random() - 0.5) * 3.5;
-
-  mesh.position.set(x, y, 0.55 + Math.random() * 0.08);
-  mesh.rotation.z = (Math.random() - 0.5) * 0.4;
-
-  wordGroup.add(mesh);
-}
-
-/* FRONT AND BACK WORDS */
-const backGroup = new THREE.Group();
 backGroup.rotation.y = Math.PI;
-backGroup.position.z = -0.85;
+backGroup.position.z = -0.54;
+
 heartGroup.add(backGroup);
 
-for (let i = 0; i < 35; i++) {
-  const text = words[(i + 8) % words.length];
-  const color = wordColors[i % wordColors.length];
 
-  const texture = createTextTexture(text, color);
+/* =========================
+   FLOATING PARTICLES
+========================= */
 
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  });
-
-  const width = 0.7 + Math.random() * 0.7;
-  const geometry = new THREE.PlaneGeometry(width, width * 0.25);
-  const mesh = new THREE.Mesh(geometry, material);
-
-  mesh.position.set(
-    (Math.random() - 0.5) * 3.4,
-    (Math.random() - 0.5) * 3.4,
-    0.02
-  );
-
-  backGroup.add(mesh);
-}
-
-/* PARTICLES */
 const particleCount = 1400;
-const positions = new Float32Array(particleCount * 3);
+
+const positions = new Float32Array(
+  particleCount * 3
+);
 
 for (let i = 0; i < particleCount; i++) {
-  positions[i * 3] = (Math.random() - 0.5) * 14;
-  positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
-  positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+  positions[i * 3] =
+    (Math.random() - 0.5) * 14;
+
+  positions[i * 3 + 1] =
+    (Math.random() - 0.5) * 12;
+
+  positions[i * 3 + 2] =
+    (Math.random() - 0.5) * 8;
 }
 
 const particleGeometry = new THREE.BufferGeometry();
+
 particleGeometry.setAttribute(
   "position",
   new THREE.BufferAttribute(positions, 3)
@@ -319,7 +528,7 @@ const particleMaterial = new THREE.PointsMaterial({
   color: 0xff8bd5,
   size: 0.025,
   transparent: true,
-  opacity: 0.8,
+  opacity: 0.85,
   blending: THREE.AdditiveBlending,
   depthWrite: false
 });
@@ -331,50 +540,84 @@ const particles = new THREE.Points(
 
 scene.add(particles);
 
-/* NEON ORBIT RINGS */
+
+/* =========================
+   NEON ORBIT RINGS
+========================= */
+
 const orbitGroup = new THREE.Group();
 scene.add(orbitGroup);
 
+const ringColors = [
+  0xff35a9,
+  0x9b48ff,
+  0x36bfff
+];
+
 for (let i = 0; i < 3; i++) {
   const geometry = new THREE.TorusGeometry(
-    3.1 + i * 0.22,
+    3.05 + i * 0.22,
     0.012,
     8,
-    150
+    160
   );
 
   const material = new THREE.MeshBasicMaterial({
-    color: [0xff35a9, 0x9b48ff, 0x36bfff][i],
+    color: ringColors[i],
     transparent: true,
     opacity: 0.55
   });
 
-  const ring = new THREE.Mesh(geometry, material);
+  const ring = new THREE.Mesh(
+    geometry,
+    material
+  );
+
   ring.rotation.x = Math.PI / 2.7 + i * 0.3;
   ring.rotation.y = i * 0.5;
 
   orbitGroup.add(ring);
 }
 
-/* FLOATING HEARTS */
+
+/* =========================
+   FLOATING HEARTS
+========================= */
+
 const floatingHearts = [];
 
 function createFloatingHeart() {
   const shape = new THREE.Shape();
+
   shape.moveTo(0, -0.12);
-  shape.bezierCurveTo(-0.3, 0.1, -0.3, 0.4, 0, 0.25);
-  shape.bezierCurveTo(0.3, 0.4, 0.3, 0.1, 0, -0.12);
+
+  shape.bezierCurveTo(
+    -0.3, 0.1,
+    -0.3, 0.4,
+    0, 0.25
+  );
+
+  shape.bezierCurveTo(
+    0.3, 0.4,
+    0.3, 0.1,
+    0, -0.12
+  );
 
   const geometry = new THREE.ShapeGeometry(shape);
 
   const material = new THREE.MeshBasicMaterial({
-    color: Math.random() > 0.5 ? 0xff4eaa : 0xb56aff,
+    color: Math.random() > 0.5
+      ? 0xff4eaa
+      : 0xb56aff,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.78,
     side: THREE.DoubleSide
   });
 
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(
+    geometry,
+    material
+  );
 
   mesh.position.set(
     (Math.random() - 0.5) * 9,
@@ -388,7 +631,7 @@ function createFloatingHeart() {
   scene.add(mesh);
 
   floatingHearts.push({
-    mesh,
+    mesh: mesh,
     speed: 0.004 + Math.random() * 0.009,
     phase: Math.random() * Math.PI * 2
   });
@@ -398,55 +641,88 @@ for (let i = 0; i < 35; i++) {
   createFloatingHeart();
 }
 
-/* MOUSE AND TOUCH CONTROL */
+
+/* =========================
+   DRAG ROTATION
+========================= */
+
 let isDragging = false;
+
 let previousX = 0;
 let previousY = 0;
+
 let rotationVelocityX = 0;
 let rotationVelocityY = 0;
 
-function pointerDown(event) {
-  isDragging = true;
-  previousX = event.clientX;
-  previousY = event.clientY;
-}
+renderer.domElement.addEventListener(
+  "pointerdown",
+  (event) => {
+    isDragging = true;
 
-function pointerMove(event) {
-  if (!isDragging) return;
+    previousX = event.clientX;
+    previousY = event.clientY;
 
-  const dx = event.clientX - previousX;
-  const dy = event.clientY - previousY;
+    renderer.domElement.setPointerCapture(event.pointerId);
+  }
+);
 
-  rotationVelocityY = dx * 0.006;
-  rotationVelocityX = dy * 0.006;
+renderer.domElement.addEventListener(
+  "pointermove",
+  (event) => {
+    if (!isDragging) return;
 
-  heartGroup.rotation.y += rotationVelocityY;
-  heartGroup.rotation.x += rotationVelocityX;
+    const dx = event.clientX - previousX;
+    const dy = event.clientY - previousY;
 
-  previousX = event.clientX;
-  previousY = event.clientY;
-}
+    rotationVelocityY = dx * 0.006;
+    rotationVelocityX = dy * 0.006;
 
-function pointerUp() {
+    heartGroup.rotation.y += rotationVelocityY;
+    heartGroup.rotation.x += rotationVelocityX;
+
+    previousX = event.clientX;
+    previousY = event.clientY;
+  }
+);
+
+function stopDragging() {
   isDragging = false;
 }
 
-renderer.domElement.addEventListener("pointerdown", pointerDown);
-window.addEventListener("pointermove", pointerMove);
-window.addEventListener("pointerup", pointerUp);
-window.addEventListener("pointercancel", pointerUp);
+renderer.domElement.addEventListener(
+  "pointerup",
+  stopDragging
+);
 
-/* ZOOM */
-window.addEventListener("wheel", (event) => {
-  camera.position.z += event.deltaY * 0.003;
-  camera.position.z = THREE.MathUtils.clamp(
-    camera.position.z,
-    5.5,
-    15
-  );
-}, { passive: true });
+renderer.domElement.addEventListener(
+  "pointercancel",
+  stopDragging
+);
 
-/* ANIMATION */
+
+/* =========================
+   ZOOM
+========================= */
+
+window.addEventListener(
+  "wheel",
+  (event) => {
+    camera.position.z += event.deltaY * 0.003;
+
+    camera.position.z = THREE.MathUtils.clamp(
+      camera.position.z,
+      5.5,
+      15
+    );
+  },
+  { passive: true }
+);
+
+
+/* =========================
+   ANIMATION
+========================= */
+
 const clock = new THREE.Clock();
 
 function animate() {
@@ -454,31 +730,53 @@ function animate() {
 
   const time = clock.getElapsedTime();
 
-  const pulse = 1 + Math.sin(time * 2.5) * 0.18;
+  /* Pulsing lights */
+
+  const pulse =
+    1 + Math.sin(time * 2.5) * 0.18;
 
   pinkLight.intensity = 3 * pulse;
   blueLight.intensity = 2.5 * (2 - pulse);
   rimLight.intensity = 2 * pulse;
 
+  /* Automatic heart rotation */
+
   if (!isDragging) {
     heartGroup.rotation.y += 0.003;
+
     heartGroup.rotation.x +=
-      (Math.sin(time * 0.5) * 0.12 - heartGroup.rotation.x) * 0.008;
+      (Math.sin(time * 0.5) * 0.12 -
+      heartGroup.rotation.x) * 0.008;
+
+    heartGroup.rotation.y += rotationVelocityY;
+    heartGroup.rotation.x += rotationVelocityX;
+
+    rotationVelocityX *= 0.94;
+    rotationVelocityY *= 0.94;
   }
 
-  heartGroup.scale.setScalar(
-    1 + Math.sin(time * 2) * 0.025
-  );
+  /* Heart breathing */
 
-  wordGroup.rotation.z = Math.sin(time * 0.4) * 0.015;
+  const breathing =
+    1 + Math.sin(time * 2) * 0.025;
+
+  heartGroup.scale.setScalar(breathing);
+
+  /* Orbit movement */
 
   orbitGroup.rotation.y += 0.0015;
   orbitGroup.rotation.x += 0.0008;
 
-  particles.rotation.y += 0.0003;
+  /* Star movement */
 
-  floatingHearts.forEach((heart, index) => {
+  particles.rotation.y += 0.0003;
+  particles.rotation.x += 0.0001;
+
+  /* Floating hearts */
+
+  floatingHearts.forEach((heart) => {
     heart.mesh.position.y += heart.speed;
+
     heart.mesh.position.x +=
       Math.sin(time + heart.phase) * 0.001;
 
@@ -487,7 +785,9 @@ function animate() {
 
     if (heart.mesh.position.y > 5) {
       heart.mesh.position.y = -5;
-      heart.mesh.position.x = (Math.random() - 0.5) * 9;
+
+      heart.mesh.position.x =
+        (Math.random() - 0.5) * 9;
     }
   });
 
@@ -496,13 +796,25 @@ function animate() {
 
 animate();
 
-/* RESPONSIVE */
+
+/* =========================
+   RESPONSIVE SCREEN
+========================= */
+
 window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.aspect =
+    window.innerWidth / window.innerHeight;
+
   camera.updateProjectionMatrix();
 
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+  );
 });
 
 </script>
